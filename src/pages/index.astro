@@ -10,12 +10,11 @@ import avatar from '../assets/avatar.jpg';
 
 const byDate = (a: { data: { date: Date } }, b: { data: { date: Date } }) => b.data.date.valueOf() - a.data.date.valueOf();
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(byDate).slice(0, 5);
-const allProjects = (await getCollection('projects')).sort((a, b) => {
+const projects = (await getCollection('projects')).sort((a, b) => {
   if (a.id === 'master-thesis') return -1;
   if (b.id === 'master-thesis') return 1;
   return byDate(a, b);
 });
-const [featuredProject, ...secondaryProjects] = allProjects;
 const publications = (await getCollection('publications')).sort(byDate).slice(0, 5);
 
 const cvLink = profile.social.find((s) => s.icon === 'cv');
@@ -92,48 +91,19 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     <div class="section-head">
       <h2>Selected projects</h2>
     </div>
-
-    {featuredProject && (
-      <article class="project-feature">
-        <a href={featuredProject.data.link} class="plate plate-feature" tabindex="-1" aria-hidden="true">
-          <Image
-            src={featuredProject.data.image}
-            alt={featuredProject.data.imageAlt}
-            width={760}
-            widths={[480, 760, 1080]}
-            sizes="(max-width: 52rem) 100vw, 52vw"
-          />
-        </a>
-        <div class="project-copy">
-          <h3>
-            <a href={featuredProject.data.link}>
-              {formatProjectTitle(featuredProject.data.title)} <Icon name="external" size={15} />
-            </a>
-          </h3>
-          <p class="muted project-summary">{featuredProject.data.summary}</p>
-          <p class="domains muted">{featuredProject.data.tags.join(' · ')}</p>
-          <p class="project-links">
-            <a href={featuredProject.data.link}>Read thesis <Icon name="arrow" size={14} /></a>
-            {featuredProject.data.links.map((l) => (
-              <a href={l.url}>{l.label} <Icon name="arrow" size={14} /></a>
-            ))}
-          </p>
-        </div>
-      </article>
-    )}
-
-    <div class="project-pair">
-      {secondaryProjects.map((p) => {
+    <div class="projects-grid">
+      {projects.map((p) => {
         const isMap = p.id === 'coronavirusbrazil';
+        const primaryLabel = p.id === 'master-thesis' ? 'Read thesis' : 'Repository';
         return (
           <article class="project-item">
             <a href={p.data.link} class:list={['plate', { bleed: isMap }]} tabindex="-1" aria-hidden="true">
               <Image
                 src={p.data.image}
                 alt={p.data.imageAlt}
-                width={640}
-                widths={[360, 640, 960]}
-                sizes="(max-width: 48rem) 100vw, 45vw"
+                width={540}
+                widths={[320, 540, 760]}
+                sizes="(max-width: 52rem) 100vw, 30vw"
               />
             </a>
             <div class="project-copy">
@@ -145,7 +115,7 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
               <p class="muted project-summary">{p.data.summary}</p>
               <p class="domains muted">{p.data.tags.join(' · ')}</p>
               <p class="project-links">
-                <a href={p.data.link}>Repository <Icon name="arrow" size={14} /></a>
+                <a href={p.data.link}>{primaryLabel} <Icon name="arrow" size={14} /></a>
                 {p.data.links.map((l) => (
                   <a href={l.url}>{l.label} <Icon name="arrow" size={14} /></a>
                 ))}
@@ -317,25 +287,17 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
   /* Publications */
   .pubs { display: flex; flex-direction: column; }
 
-  /* Asymmetric Projects Showcase */
-  .project-feature {
+  /* Compact Editorial Projects Strip */
+  .projects-grid {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 2.5rem;
-    align-items: center;
-    padding-bottom: 2.75rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .project-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem;
-    padding-top: 2.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+    align-items: start;
   }
   .project-item {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .plate {
@@ -343,23 +305,22 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     align-items: center;
     justify-content: center;
     aspect-ratio: 16 / 10;
-    padding: 1.15rem;
+    padding: 0.75rem;
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--plate-bg);
     overflow: hidden;
     transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
   }
-  .plate-feature { aspect-ratio: 4 / 3; padding: 0.85rem; }
   .plate.bleed { padding: 0; }
   .plate:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .plate :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
-  .plate.bleed :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .plate :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .plate.bleed :global(img) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
 
   .project-copy {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.5rem;
   }
   .domains {
     margin: 0;
@@ -371,18 +332,17 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
   .project-copy h3 a:hover { color: var(--accent); }
   .project-summary {
     margin: 0;
-    max-width: 55ch;
   }
   .project-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    margin: 0.25rem 0 0;
+    gap: 1.15rem;
+    margin: 0.15rem 0 0;
     font-size: var(--text-sm);
   }
   .project-links a {
@@ -420,11 +380,11 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
 
   @media (max-width: 52rem) {
     .about,
-    .project-feature,
-    .project-pair {
+    .projects-grid {
       grid-template-columns: 1fr;
       gap: 2.25rem;
     }
+    .plate { max-width: 22rem; }
   }
 
   @media (max-width: 40rem) {
