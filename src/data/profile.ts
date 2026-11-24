@@ -6,10 +6,10 @@ export const profile = {
   role: 'Petrophysicist, Data Scientist & PhD Candidate',
   description:
     'Petrophysicist, data scientist, and PhD candidate in Electrical Engineering. Applied machine learning, statistics, reservoir engineering, and petrophysical characterization.',
-  bio: [
-    'I am a petrophysicist, data scientist, and PhD candidate in Electrical Engineering working at the intersection of applied machine learning, statistics, and reservoir engineering.',
-    'My work spans Special Core Analysis (SCAL), microtomographic image workflows, Bayesian history matching, and building data visualization and machine learning tools for reservoir modeling.',
-  ],
+  summary:
+    'Petrophysicist, data scientist, and PhD candidate in Electrical Engineering at PUC-Rio. Applying machine learning, Bayesian methods, and SCAL to reservoir modeling.',
+  researchNote:
+    'Special Core Analysis (SCAL), microtomographic image workflows, Bayesian history matching, and machine learning tools for petrophysical characterization.',
   interests: ['Petrophysics & SCAL', 'Data Science', 'Machine Learning', 'Reservoir Engineering'],
   education: [
     { course: 'PhD in Electrical Engineering', institution: 'PUC-Rio · Rio de Janeiro, RJ', period: '2025–Present' },

@@ -28,6 +28,12 @@ const resolvedOgImage = new URL(ogImage ?? defaultOg.src, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
     <link rel="alternate" type="application/rss+xml" title={`${profile.shortName} posts`} href={url('rss.xml')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
     <meta property="og:type" content="website" />

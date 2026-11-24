@@ -9,49 +9,112 @@ interface Props { pub: CollectionEntry<'publications'> }
 const { pub } = Astro.props;
 const { title, authors, venue, date, image, pdf, award } = pub.data;
 const isSelf = (name: string) => (profile.authorNames as readonly string[]).includes(name);
+const isFullBleed = pub.id === 'eusar2008';
+const year = formatDate(date, 'year');
+const showYear = !venue.includes(year);
 ---
 
 <article class="pub">
   {image && (
-    <a class="thumb" href={url(`publication/${pub.id}/`)} tabindex="-1" aria-hidden="true">
-      <Image src={image} alt="" width={160} height={160} />
+    <a class:list={['thumb', { bleed: isFullBleed }]} href={url(`publication/${pub.id}/`)} tabindex="-1" aria-hidden="true">
+      <Image src={image} alt="" width={360} height={270} />
     </a>
   )}
-  <div>
+  <div class="pub-body">
     <h3><a href={url(`publication/${pub.id}/`)}>{title}</a></h3>
-    <p class="authors">
+    <p class="authors muted">
       {authors.map((a, i) => (
         <>{isSelf(a) ? <strong>{a}</strong> : a}{i < authors.length - 1 && ', '}</>
       ))}
     </p>
     <p class="meta muted">
-      <span><em>{venue}</em> · {formatDate(date, 'year')}</span>
-      {award && <span class="badge"><Icon name="award" size={14} /> {award}</span>}
+      <span>
+        <em>{venue}</em>{showYear && <> · <time datetime={date.toISOString()}>{year}</time></>}
+      </span>
+      {award && (
+        <span class="award"><Icon name="award" size={14} /> {award}</span>
+      )}
     </p>
-    <div class="actions">
-      {pdf && <a href={url(`publication/${pub.id}/${encodeURIComponent(pdf)}`)}><Icon name="pdf" size={15} /> PDF</a>}
-      <a href={url(`publication/${pub.id}/`)}>Details <Icon name="arrow" size={15} /></a>
-    </div>
+    <p class="actions">
+      <a href={url(`publication/${pub.id}/`)}>Details <Icon name="arrow" size={14} /></a>
+      {pdf && (
+        <a href={url(`publication/${pub.id}/${encodeURIComponent(pdf)}`)}><Icon name="pdf" size={14} /> PDF</a>
+      )}
+    </p>
   </div>
 </article>
 
 <style>
-  .pub { display: grid; grid-template-columns: 6rem 1fr; gap: 1.25rem; align-items: start; }
+  .pub {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 1.75rem;
+    align-items: start;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .pub:first-child { border-top: none; padding-top: 0; }
+  .pub:last-child { padding-bottom: 0; }
   .pub:not(:has(.thumb)) { grid-template-columns: 1fr; }
-  .thumb img { width: 6rem; height: 6rem; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
-  h3 { margin: 0 0 0.35rem; font-size: 1.08rem; }
+
+  .thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: 0.55rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--plate-bg);
+    overflow: hidden;
+    transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+  }
+  .thumb.bleed { padding: 0; }
+  .thumb:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .thumb :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .thumb.bleed :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .pub-body { min-width: 0; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    margin: 0 0 0.7rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .award {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  h3 { margin: 0 0 0.4rem; max-width: 60ch; }
   h3 a { color: var(--text); text-decoration: none; }
   h3 a:hover { color: var(--accent); }
-  .authors { margin: 0; font-size: 0.95rem; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.65rem; margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }
-  .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .actions a {
-    display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 500;
-    padding: 0.25rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--text);
+  .authors { margin: 0 0 0.35rem; font-size: var(--text-sm); max-width: 65ch; }
+  .authors strong { color: var(--text); font-weight: 600; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0;
+    font-size: var(--text-sm);
   }
-  .actions a:hover { border-color: var(--accent); color: var(--accent); }
-  @media (max-width: 30rem) {
-    .pub { grid-template-columns: 4rem 1fr; gap: 0.9rem; }
-    .thumb img { width: 4rem; height: 4rem; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .actions a:hover { text-decoration: underline; }
+
+  @media (max-width: 42rem) {
+    .pub { grid-template-columns: 1fr; gap: 1rem; }
+    .thumb { max-width: 16rem; }
   }
 </style>

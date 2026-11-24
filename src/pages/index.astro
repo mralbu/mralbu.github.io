@@ -10,132 +10,430 @@ import avatar from '../assets/avatar.jpg';
 
 const byDate = (a: { data: { date: Date } }, b: { data: { date: Date } }) => b.data.date.valueOf() - a.data.date.valueOf();
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(byDate).slice(0, 5);
-const projects = (await getCollection('projects')).sort(byDate);
+const allProjects = (await getCollection('projects')).sort((a, b) => {
+  if (a.id === 'master-thesis') return -1;
+  if (b.id === 'master-thesis') return 1;
+  return byDate(a, b);
+});
+const [featuredProject, ...secondaryProjects] = allProjects;
 const publications = (await getCollection('publications')).sort(byDate).slice(0, 5);
+
+const cvLink = profile.social.find((s) => s.icon === 'cv');
+const profileLinks = profile.social.filter((s) => s.icon !== 'cv');
+const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 'Coronavirus Brazil' : title);
 ---
 
 <Base>
-  <section class="hero container">
-    <Image src={avatar} alt={`Portrait of ${profile.name}`} width={360} height={360} class="avatar" loading="eager" />
-    <div>
-      <p class="eyebrow">{profile.role}</p>
+  <section class="masthead">
+    <div class="container masthead-inner">
       <h1>{profile.name}</h1>
-      {profile.bio.map((p) => <p class="lead">{p}</p>)}
-      <ul class="social">
-        {profile.social.map((s) => (
-          <li><a href={s.url}><Icon name={s.icon} size={17} /> {s.label}</a></li>
-        ))}
-      </ul>
+      <div class="intro">
+        <Image src={avatar} alt={`Portrait of ${profile.name}`} width={220} height={220} class="portrait" loading="eager" />
+        <div class="intro-copy">
+          <p class="summary">{profile.summary}</p>
+          <div class="cta-row">
+            {cvLink && (
+              <a class="cta-primary" href={cvLink.url}>
+                <Icon name="cv" size={16} /> View CV
+              </a>
+            )}
+            <ul class="social-links">
+              {profileLinks.map((s) => (
+                <li>
+                  <a href={s.url}>
+                    <Icon name={s.icon} size={16} /> {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="section container about" id="about">
-    <div>
-      <h2>Interests</h2>
-      <ul class="plain">{profile.interests.map((i) => <li>{i}</li>)}</ul>
-    </div>
-    <div>
-      <h2>Education</h2>
-      <ul class="plain edu">
-        {profile.education.map((e) => (
-          <li><strong>{e.course}</strong>, {e.period}<br /><span class="muted">{e.institution}</span></li>
+    <div class="about-focus">
+      <h2>Research focus</h2>
+      <p class="muted focus-note">{profile.researchNote}</p>
+      <ul class="interests">
+        {profile.interests.map((item) => (
+          <li>{item}</li>
         ))}
       </ul>
     </div>
-  </section>
-
-  <section class="section container" id="posts">
-    <div class="section-head">
-      <h2>Recent posts</h2>
-      <a class="more" href={url('post/')}>All posts <Icon name="arrow" size={16} /></a>
-    </div>
-    <ul class="plain posts">
-      {posts.map((p) => (
-        <li>
-          <time datetime={p.data.date.toISOString()} class="muted">{formatDate(p.data.date)}</time>
-          <a href={url(`post/${p.id}/`)}>{p.data.title}</a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="section container" id="projects">
-    <div class="section-head"><h2>Projects</h2></div>
-    <div class="projects">
-      {projects.map((p) => (
-        <article class="card project">
-          <a href={p.data.link} class="img-link" tabindex="-1" aria-hidden="true">
-            <Image src={p.data.image} alt={p.data.imageAlt} width={640} widths={[320, 640, 960]} sizes="(max-width: 48rem) 100vw, 33vw" />
-          </a>
-          <div class="body">
-            <h3><a href={p.data.link}>{p.data.title} <Icon name="external" size={14} /></a></h3>
-            <p class="muted">{p.data.summary}</p>
-            {p.data.links.length > 0 && (
-              <p class="extra">{p.data.links.map((l) => <a href={l.url}>{l.label} →</a>)}</p>
-            )}
-            <ul class="tags">{p.data.tags.map((t) => <li>{t}</li>)}</ul>
-          </div>
-        </article>
-      ))}
+    <div class="about-edu">
+      <h2>Education</h2>
+      <ol class="edu-list">
+        {profile.education.map((e) => (
+          <li>
+            <span class="period muted">{e.period}</span>
+            <div>
+              <p class="degree">{e.course}</p>
+              <p class="institution muted">{e.institution}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
   <section class="section container" id="publications">
     <div class="section-head">
-      <h2>Publications</h2>
-      <a class="more" href={url('publication/')}>All publications <Icon name="arrow" size={16} /></a>
+      <h2>Selected publications</h2>
+      <a class="more" href={url('publication/')}>All publications <Icon name="arrow" size={15} /></a>
     </div>
     <div class="pubs">
       {publications.map((pub) => <PublicationItem pub={pub} />)}
     </div>
   </section>
+
+  <section class="section container" id="projects">
+    <div class="section-head">
+      <h2>Selected projects</h2>
+    </div>
+
+    {featuredProject && (
+      <article class="project-feature">
+        <a href={featuredProject.data.link} class="plate plate-feature" tabindex="-1" aria-hidden="true">
+          <Image
+            src={featuredProject.data.image}
+            alt={featuredProject.data.imageAlt}
+            width={760}
+            widths={[480, 760, 1080]}
+            sizes="(max-width: 52rem) 100vw, 52vw"
+          />
+        </a>
+        <div class="project-copy">
+          <h3>
+            <a href={featuredProject.data.link}>
+              {formatProjectTitle(featuredProject.data.title)} <Icon name="external" size={15} />
+            </a>
+          </h3>
+          <p class="muted project-summary">{featuredProject.data.summary}</p>
+          <p class="domains muted">{featuredProject.data.tags.join(' · ')}</p>
+          <p class="project-links">
+            <a href={featuredProject.data.link}>Read thesis <Icon name="arrow" size={14} /></a>
+            {featuredProject.data.links.map((l) => (
+              <a href={l.url}>{l.label} <Icon name="arrow" size={14} /></a>
+            ))}
+          </p>
+        </div>
+      </article>
+    )}
+
+    <div class="project-pair">
+      {secondaryProjects.map((p) => {
+        const isMap = p.id === 'coronavirusbrazil';
+        return (
+          <article class="project-item">
+            <a href={p.data.link} class:list={['plate', { bleed: isMap }]} tabindex="-1" aria-hidden="true">
+              <Image
+                src={p.data.image}
+                alt={p.data.imageAlt}
+                width={640}
+                widths={[360, 640, 960]}
+                sizes="(max-width: 48rem) 100vw, 45vw"
+              />
+            </a>
+            <div class="project-copy">
+              <h3>
+                <a href={p.data.link}>
+                  {formatProjectTitle(p.data.title)} <Icon name="external" size={15} />
+                </a>
+              </h3>
+              <p class="muted project-summary">{p.data.summary}</p>
+              <p class="domains muted">{p.data.tags.join(' · ')}</p>
+              <p class="project-links">
+                <a href={p.data.link}>Repository <Icon name="arrow" size={14} /></a>
+                {p.data.links.map((l) => (
+                  <a href={l.url}>{l.label} <Icon name="arrow" size={14} /></a>
+                ))}
+              </p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section container writing" id="posts">
+      <div class="section-head">
+        <h2>Recent writing</h2>
+        <a class="more" href={url('post/')}>All posts <Icon name="arrow" size={15} /></a>
+      </div>
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <time datetime={p.data.date.toISOString()} class="muted">{formatDate(p.data.date)}</time>
+            <a href={url(`post/${p.id}/`)}>{p.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: 15rem 1fr; gap: 3rem; align-items: center; padding-block: 4.5rem 3.5rem; }
-  .hero :global(.avatar) { width: 15rem; height: 15rem; object-fit: cover; border-radius: 50%; border: 4px solid var(--surface); box-shadow: 0 0 0 1px var(--border), var(--shadow); }
-  .hero h1 { margin-bottom: 0.4rem; }
-  .lead { font-size: 1.1rem; color: var(--muted); max-width: 40rem; margin: 0 0 1rem; }
-  .lead:last-of-type { margin-bottom: 1.5rem; }
-  .social { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
-  .social a {
-    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.95rem; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+  .masthead {
+    position: relative;
+    margin-top: -4.25rem;
+    padding-block: 7.25rem 3.75rem;
+    background: radial-gradient(
+      ellipse 75% 90% at 15% 0%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 72%
+    );
   }
-  .social a:hover { border-color: var(--accent); color: var(--accent); }
+  .masthead-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .masthead h1 { margin: 0; }
 
-  .plain { list-style: none; padding: 0; margin: 0; }
-  .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem; }
-  .about h2 { font-size: 1.1rem; margin-bottom: 1rem; }
-  .about li + li { margin-top: 0.6rem; }
-  .edu { font-size: 0.97rem; line-height: 1.45; }
+  .intro {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .intro :global(.portrait) {
+    width: 6.25rem;
+    height: 6.25rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .intro-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+  .summary {
+    margin: 0;
+    max-width: 54ch;
+    color: var(--muted);
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: var(--text-body);
+    line-height: 1.2;
+    transition: background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+  }
+  .cta-primary:hover {
+    background: var(--accent-hover);
+    color: var(--accent-contrast);
+    transform: translateY(-1px);
+  }
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .social-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .social-links a:hover { color: var(--text); }
 
-  .posts li { display: flex; gap: 1.5rem; padding-block: 0.7rem; border-bottom: 1px dashed var(--border); align-items: baseline; }
-  .posts time { flex: none; width: 7.5rem; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-  .posts a { color: var(--text); font-weight: 500; text-decoration: none; }
+  /* Research & Education */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 3.5rem;
+  }
+  .about h2 { margin-bottom: 1.25rem; }
+  .focus-note {
+    margin: 0 0 1.5rem;
+    max-width: 52ch;
+  }
+  .interests {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .interests li {
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .edu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .edu-list li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .period {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .degree {
+    margin: 0 0 0.15rem;
+    font-weight: 500;
+  }
+  .institution {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  /* Publications */
+  .pubs { display: flex; flex-direction: column; }
+
+  /* Asymmetric Projects Showcase */
+  .project-feature {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding-bottom: 2.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .project-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-top: 2.75rem;
+  }
+  .project-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .plate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    padding: 1.15rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--plate-bg);
+    overflow: hidden;
+    transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+  }
+  .plate-feature { aspect-ratio: 4 / 3; padding: 0.85rem; }
+  .plate.bleed { padding: 0; }
+  .plate:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .plate :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .plate.bleed :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .project-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .domains {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .project-copy h3 { margin: 0; }
+  .project-copy h3 a {
+    color: var(--text);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .project-copy h3 a:hover { color: var(--accent); }
+  .project-summary {
+    margin: 0;
+    max-width: 55ch;
+  }
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0.25rem 0 0;
+    font-size: var(--text-sm);
+  }
+  .project-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .project-links a:hover { text-decoration: underline; }
+
+  /* Compact Writing Strip */
+  .writing { padding-block: 3rem; }
+  .writing .section-head { margin-bottom: 1.25rem; }
+  .posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
+  .posts li {
+    display: flex;
+    gap: 2rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .posts time {
+    flex: none;
+    width: 7.5rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .posts a {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
   .posts a:hover { color: var(--accent); }
 
-  .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-  .project { overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s ease, border-color 0.15s ease; }
-  .project:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
-  .project :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #fff; border-bottom: 1px solid var(--border); }
-  .body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
-  .body h3 { margin: 0; }
-  .body h3 a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
-  .body h3 a:hover { color: var(--accent); }
-  .body p { margin: 0; font-size: 0.95rem; }
-  .body .tags { margin-top: auto; padding-top: 0.4rem; }
-  .extra { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .extra a { font-weight: 500; font-size: 0.92rem; }
+  @media (max-width: 52rem) {
+    .about,
+    .project-feature,
+    .project-pair {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+  }
 
-  .pubs { display: grid; gap: 2rem; }
-
-  @media (max-width: 48rem) {
-    .hero { grid-template-columns: 1fr; gap: 1.75rem; padding-block: 3rem 2.5rem; text-align: center; justify-items: center; }
-    .hero :global(.avatar) { width: 10rem; height: 10rem; }
-    .lead { margin-inline: auto; }
-    .social { justify-content: center; }
-    .about, .projects { grid-template-columns: 1fr; }
-    .posts li { flex-direction: column; gap: 0.1rem; }
+  @media (max-width: 40rem) {
+    .masthead { padding-block: 6rem 2.75rem; }
+    .masthead-inner { gap: 1.5rem; }
+    .intro { grid-template-columns: 1fr; gap: 1.25rem; }
+    .intro :global(.portrait) { width: 5.5rem; height: 5.5rem; }
+    .interests { grid-template-columns: 1fr; }
+    .edu-list li { grid-template-columns: 1fr; gap: 0.2rem; }
+    .posts li { flex-direction: column; gap: 0.15rem; }
   }
 </style>
