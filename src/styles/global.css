@@ -25,6 +25,7 @@
   --text-display: clamp(2.65rem, 5.6vw, 4.25rem);
   --text-brand: 1.375rem;
   --text-heading: 1.5rem;
+  --text-title: 1.1875rem;
   --text-body: 1.0625rem;
   --text-sm: 0.875rem;
 }
@@ -35,7 +36,7 @@
     --bg: #0d1218;
     --surface: #141b24;
     --surface-subtle: #1b2430;
-    --plate-bg: #edf1f5;
+    --plate-bg: #c4ccd5;
     --text: #edf1f6;
     --muted: #9aa6b5;
     --border: #24303f;
@@ -50,7 +51,7 @@
   --bg: #0d1218;
   --surface: #141b24;
   --surface-subtle: #1b2430;
-  --plate-bg: #edf1f5;
+  --plate-bg: #c4ccd5;
   --text: #edf1f6;
   --muted: #9aa6b5;
   --border: #24303f;

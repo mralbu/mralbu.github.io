@@ -25,10 +25,11 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
 <Base>
   <section class="masthead">
     <div class="container masthead-inner">
-      <h1>{profile.name}</h1>
       <div class="intro">
-        <Image src={avatar} alt={`Portrait of ${profile.name}`} width={220} height={220} class="portrait" loading="eager" />
+        <Image src={avatar} alt={`Portrait of ${profile.name}`} width={320} height={320} class="portrait" loading="eager" />
         <div class="intro-copy">
+          <h1>{profile.name}</h1>
+          <p class="role">{profile.headline}</p>
           <p class="summary">{profile.summary}</p>
           <div class="cta-row">
             {cvLink && (
@@ -62,7 +63,19 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
       </ul>
     </div>
     <div class="about-edu">
-      <h2>Education</h2>
+      <h2>Experience</h2>
+      <ol class="edu-list">
+        {profile.experience.map((e) => (
+          <li>
+            <span class="period muted">{e.period}</span>
+            <div>
+              <p class="degree">{e.course}</p>
+              <p class="institution muted">{e.institution}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <h2 class="edu-h">Education</h2>
       <ol class="edu-list">
         {profile.education.map((e) => (
           <li>
@@ -93,11 +106,10 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     </div>
     <div class="projects-grid">
       {projects.map((p) => {
-        const isMap = p.id === 'coronavirusbrazil';
         const primaryLabel = p.id === 'master-thesis' ? 'Read thesis' : 'Repository';
         return (
           <article class="project-item">
-            <a href={p.data.link} class:list={['plate', { bleed: isMap }]} tabindex="-1" aria-hidden="true">
+            <a href={p.data.link} class="plate" tabindex="-1" aria-hidden="true">
               <Image
                 src={p.data.image}
                 alt={p.data.imageAlt}
@@ -149,7 +161,7 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
   .masthead {
     position: relative;
     margin-top: -4.25rem;
-    padding-block: 7.25rem 3.75rem;
+    padding-block: 7rem 3.5rem;
     background: radial-gradient(
       ellipse 75% 90% at 15% 0%,
       color-mix(in srgb, var(--accent) 9%, transparent),
@@ -161,29 +173,36 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     flex-direction: column;
     gap: 2rem;
   }
-  .masthead h1 { margin: 0; }
+  .masthead h1 { margin: 0; font-size: clamp(2.4rem, 4.6vw, 3.5rem); }
+  .role {
+    margin: -0.35rem 0 0;
+    font-size: var(--text-title);
+    font-weight: 500;
+    color: var(--text);
+  }
 
   .intro {
     display: grid;
-    grid-template-columns: 6.25rem minmax(0, 1fr);
-    gap: 1.75rem;
-    align-items: start;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: center;
   }
   .intro :global(.portrait) {
-    width: 6.25rem;
-    height: 6.25rem;
+    width: 10rem;
+    height: 10rem;
     object-fit: cover;
-    border-radius: var(--radius);
+    object-position: 50% 20%;
+    border-radius: 50%;
     border: 1px solid var(--border);
   }
   .intro-copy {
     display: flex;
     flex-direction: column;
-    gap: 1.35rem;
+    gap: 1rem;
   }
   .summary {
     margin: 0;
-    max-width: 54ch;
+    max-width: 60ch;
     color: var(--muted);
   }
   .cta-row {
@@ -191,6 +210,7 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 1.75rem;
+    margin-top: 0.35rem;
   }
   .cta-primary {
     display: inline-flex;
@@ -245,15 +265,14 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
   .interests {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
+    gap: 0.6rem 1.5rem;
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--border);
   }
   .interests li {
-    padding: 0.75rem 0.75rem 0.75rem 0;
-    border-bottom: 1px solid var(--border);
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--accent);
     font-weight: 500;
   }
 
@@ -261,16 +280,15 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--border);
   }
   .edu-list li {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: 1.25rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--border);
+    padding-block: 0.55rem;
     align-items: baseline;
   }
+  .edu-h { margin-top: 2.25rem; }
   .period {
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
@@ -305,17 +323,15 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     align-items: center;
     justify-content: center;
     aspect-ratio: 16 / 10;
-    padding: 0.75rem;
+    padding: 0.9rem;
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--plate-bg);
     overflow: hidden;
     transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
   }
-  .plate.bleed { padding: 0; }
   .plate:hover { border-color: var(--accent); transform: translateY(-2px); }
   .plate :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; }
-  .plate.bleed :global(img) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
 
   .project-copy {
     display: flex;
@@ -326,7 +342,7 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     margin: 0;
     font-size: var(--text-sm);
   }
-  .project-copy h3 { margin: 0; }
+  .project-copy h3 { margin: 0; font-size: var(--text-title); }
   .project-copy h3 a {
     color: var(--text);
     text-decoration: none;
@@ -387,11 +403,16 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     .plate { max-width: 22rem; }
   }
 
+  @media (max-width: 52rem) and (min-width: 40rem) {
+    .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plate { max-width: none; }
+  }
+
   @media (max-width: 40rem) {
     .masthead { padding-block: 6rem 2.75rem; }
     .masthead-inner { gap: 1.5rem; }
     .intro { grid-template-columns: 1fr; gap: 1.25rem; }
-    .intro :global(.portrait) { width: 5.5rem; height: 5.5rem; }
+    .intro :global(.portrait) { width: 6.5rem; height: 6.5rem; }
     .interests { grid-template-columns: 1fr; }
     .edu-list li { grid-template-columns: 1fr; gap: 0.2rem; }
     .posts li { flex-direction: column; gap: 0.15rem; }

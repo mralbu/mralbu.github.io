@@ -13,7 +13,7 @@ const nav = [
 
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={url()}>{profile.shortName}</a>
+    <a class="brand" href={url()}><span class="b-full">{profile.name}</span><span class="b-short">{profile.shortName}</span></a>
     <nav aria-label="Main">
       <ul>
         {nav.map((item) => {
@@ -83,7 +83,9 @@ const nav = [
     color: var(--text);
     text-decoration: none;
     letter-spacing: -0.03em;
+    white-space: nowrap;
   }
+  .b-short { display: none; }
   .brand:hover { color: var(--accent); }
   nav { display: flex; align-items: center; gap: 0.35rem; }
   ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
@@ -119,5 +121,9 @@ const nav = [
   }
   @media (max-width: 30rem) {
     nav a { padding: 0.4rem 0.45rem; }
+  }
+  @media (max-width: 40rem) {
+    .b-full { display: none; }
+    .b-short { display: inline; }
   }
 </style>
