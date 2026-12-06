@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import PublicationItem from '../components/PublicationItem.astro';
 import { profile } from '../data/profile';
 import { url, formatDate } from '../utils';
@@ -11,15 +12,14 @@ import avatar from '../assets/avatar.jpg';
 const byDate = (a: { data: { date: Date } }, b: { data: { date: Date } }) => b.data.date.valueOf() - a.data.date.valueOf();
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(byDate).slice(0, 5);
 const projects = (await getCollection('projects')).sort((a, b) => {
-  if (a.id === 'master-thesis') return -1;
-  if (b.id === 'master-thesis') return 1;
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
   return byDate(a, b);
 });
+const HOME_PROJECT_COUNT = 3;
 const publications = (await getCollection('publications')).sort(byDate).slice(0, 5);
 
 const cvLink = profile.social.find((s) => s.icon === 'cv');
 const profileLinks = profile.social.filter((s) => s.icon !== 'cv');
-const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 'Coronavirus Brazil' : title);
 ---
 
 <Base>
@@ -103,39 +103,19 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
   <section class="section container" id="projects">
     <div class="section-head">
       <h2>Selected projects</h2>
+      <div class="section-actions">
+        {projects.length > HOME_PROJECT_COUNT && (
+          <button type="button" class="shuffle-btn" id="shuffle-projects" aria-label="Show a different selection of projects">
+            <Icon name="shuffle" size={14} /> Shuffle
+          </button>
+        )}
+        <a class="more" href={url('project/')}>All projects <Icon name="arrow" size={15} /></a>
+      </div>
     </div>
-    <div class="projects-grid">
-      {projects.map((p) => {
-        const primaryLabel = p.id === 'master-thesis' ? 'Read thesis' : 'Repository';
-        return (
-          <article class="project-item">
-            <a href={p.data.link} class="plate" tabindex="-1" aria-hidden="true">
-              <Image
-                src={p.data.image}
-                alt={p.data.imageAlt}
-                width={540}
-                widths={[320, 540, 760]}
-                sizes="(max-width: 52rem) 100vw, 30vw"
-              />
-            </a>
-            <div class="project-copy">
-              <h3>
-                <a href={p.data.link}>
-                  {formatProjectTitle(p.data.title)} <Icon name="external" size={15} />
-                </a>
-              </h3>
-              <p class="muted project-summary">{p.data.summary}</p>
-              <p class="domains muted">{p.data.tags.join(' · ')}</p>
-              <p class="project-links">
-                <a href={p.data.link}>{primaryLabel} <Icon name="arrow" size={14} /></a>
-                {p.data.links.map((l) => (
-                  <a href={l.url}>{l.label} <Icon name="arrow" size={14} /></a>
-                ))}
-              </p>
-            </div>
-          </article>
-        );
-      })}
+    <div class="projects-grid" id="home-projects" data-limit={HOME_PROJECT_COUNT}>
+      {projects.map((project, idx) => (
+        <ProjectCard project={project} hidden={idx >= HOME_PROJECT_COUNT} />
+      ))}
     </div>
   </section>
 
@@ -156,6 +136,38 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
     </section>
   )}
 </Base>
+
+<script>
+  const btn = document.getElementById('shuffle-projects');
+  const grid = document.getElementById('home-projects');
+  if (btn && grid) {
+    const limit = Number(grid.dataset.limit ?? 3);
+    const items = Array.from(grid.querySelectorAll<HTMLElement>('[data-project-id]'));
+    if (items.length > limit) {
+      btn.addEventListener('click', () => {
+        const currentIds = new Set(items.filter((el) => !el.hidden).map((el) => el.dataset.projectId));
+        const pool = [...items];
+        let picked: HTMLElement[] = [];
+        for (let attempt = 0; attempt < 8; attempt++) {
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          picked = pool.slice(0, limit);
+          if (picked.some((el) => !currentIds.has(el.dataset.projectId))) break;
+        }
+        const pickedSet = new Set(picked);
+        for (const el of picked) {
+          el.hidden = false;
+          grid.appendChild(el);
+        }
+        for (const el of items) {
+          if (!pickedSet.has(el)) el.hidden = true;
+        }
+      });
+    }
+  }
+</script>
 
 <style>
   .masthead {
@@ -306,69 +318,37 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
   .pubs { display: flex; flex-direction: column; }
 
   /* Compact Editorial Projects Strip */
+  .section-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .shuffle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .shuffle-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--surface-subtle);
+  }
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.25rem;
     align-items: start;
   }
-  .project-item {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .plate {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 16 / 10;
-    padding: 0.9rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--plate-bg);
-    overflow: hidden;
-    transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
-  }
-  .plate:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .plate :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; }
-
-  .project-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .domains {
-    margin: 0;
-    font-size: var(--text-sm);
-  }
-  .project-copy h3 { margin: 0; font-size: var(--text-title); }
-  .project-copy h3 a {
-    color: var(--text);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  .project-copy h3 a:hover { color: var(--accent); }
-  .project-summary {
-    margin: 0;
-  }
-  .project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.15rem;
-    margin: 0.15rem 0 0;
-    font-size: var(--text-sm);
-  }
-  .project-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .project-links a:hover { text-decoration: underline; }
 
   /* Compact Writing Strip */
   .writing { padding-block: 3rem; }
@@ -400,12 +380,10 @@ const formatProjectTitle = (title: string) => (title === 'coronavirus brazil' ? 
       grid-template-columns: 1fr;
       gap: 2.25rem;
     }
-    .plate { max-width: 22rem; }
   }
 
   @media (max-width: 52rem) and (min-width: 40rem) {
     .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .plate { max-width: none; }
   }
 
   @media (max-width: 40rem) {

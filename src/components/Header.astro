@@ -6,7 +6,7 @@ import { url } from '../utils';
 const pathname = Astro.url.pathname;
 const nav = [
   { label: 'Posts', href: url('post/'), match: url('post/') },
-  { label: 'Projects', href: url('#projects'), match: null },
+  { label: 'Projects', href: url('project/'), match: url('project/') },
   { label: 'Publications', href: url('publication/'), match: url('publication/') },
 ];
 ---

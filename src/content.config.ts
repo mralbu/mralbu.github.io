@@ -21,11 +21,22 @@ const projects = defineCollection({
       title: z.string(),
       date: z.coerce.date(),
       link: z.url(),
+      linkLabel: z.string().optional(),
       image: image(),
       imageAlt: z.string().default(''),
+      imageFit: z.enum(['contain', 'cover']).default('contain'),
       summary: z.string(),
-      links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+      links: z
+        .array(
+          z.object({
+            label: z.string(),
+            url: z.url(),
+            icon: z.enum(['github', 'arrow', 'external']).optional(),
+          }),
+        )
+        .default([]),
       tags: z.array(z.string()).default([]),
+      featured: z.boolean().default(false),
     }),
 });
 
